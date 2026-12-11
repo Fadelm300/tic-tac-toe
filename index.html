@@ -1,26 +1,28 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tic Tac Toe vs AI</title>
+  <meta name="theme-color" content="#060611">
+  <title>NEON XO // Human vs AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./js/app.js"></script>
 </head>
 <body>
-  <div class="container">
-    <h1 class="title">🤖 Tic Tac Toe <span>vs AI</span></h1>
-    <p class="subtitle">Challenge the AI and see if you can win!</p>
-
-    <div id="game">
-      <div id="board"></div>
-      <p id="message"></p>
-      <button id="resetButton">🔄 Play Again</button>
-    </div>
-
-    <footer>
-      <p>Can you beat the AI? Let’s find out!</p>
-    </footer>
-  </div>
+  <div class="aurora aurora-one" aria-hidden="true"></div><div class="aurora aurora-two" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div>
+  <main class="app-shell">
+    <header class="topbar"><div class="brand-lockup"><span class="brand-mark">XO</span><div><p class="eyebrow">EXPERIMENT 03 // CONTINUOUS MODE</p><h1>NEON <span>XO</span></h1></div></div></header>
+    <section class="hero-copy"><p class="kicker">A TINY BOARD. A VERY LARGE EGO.</p><h2>Can you outthink<br><em>the machine?</em></h2><p class="lede">Three pieces max. After your third X, your oldest X vanishes as soon as the machine hands the turn back to you.</p></section>
+    <section id="game" class="game-layout" aria-label="Tic tac toe game">
+      <aside class="side-panel player-panel"><div class="panel-top"><span class="player-symbol x-symbol">X</span><div><p class="panel-label">YOU</p><h3>THE HUMAN</h3></div></div><div class="meter"><span id="playerMeter"></span></div><div class="queue-copy"><span>ACTIVE QUEUE</span><strong id="playerCount">0 / 3</strong></div><div id="playerQueue" class="piece-queue" aria-label="Your active pieces"></div></aside>
+      <div class="arena"><div class="arena-meta"><span id="roundLabel">ROUND 01</span><span class="mode-tag">HARD / LOCAL AI</span></div><div id="board" class="board" role="grid" aria-label="XO board"></div><div class="turn-readout"><span class="pulse-dot"></span><p id="message" aria-live="polite">Your move. Make it count.</p></div></div>
+      <aside class="side-panel ai-panel"><div class="panel-top"><span class="player-symbol o-symbol">O</span><div><p class="panel-label">OPPONENT</p><h3>THE MACHINE</h3></div></div><div class="meter"><span id="computerMeter"></span></div><div class="queue-copy"><span>ACTIVE QUEUE</span><strong id="computerCount">0 / 3</strong></div><div id="computerQueue" class="piece-queue" aria-label="AI active pieces"></div></aside>
+    </section>
+    <section class="controls"><button id="resetButton" class="reset-button"><span>↻</span> REBOOT MATCH</button><button id="soundButton" class="sound-button" aria-pressed="true"><span id="soundIcon">◉</span> AUDIO ON</button></section>
+    <footer><span>NO DRAW STATE</span><span>◆</span><span>BUILT FOR CHAOS</span></footer>
+  </main>
 </body>
 </html>

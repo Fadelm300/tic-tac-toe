@@ -1,200 +1,125 @@
-class TicTacToe {
-    constructor() {
-      this.board = Array.from({ length: 3 }, () => Array(3).fill(' '));  // Initialize board
-      this.playerPieces = [];  // Player's positions (X)
-      this.computerPieces = []; // Computer's positions (O)
-      this.boardElement = document.getElementById('board');
-      this.messageElement = document.getElementById('message');
-      this.resetButton = document.getElementById('resetButton');
-      this.gameOver = false; // Track if the game is over
-      this.turn = 'player'; // Track whose turn it is
-      this.pieceMoveInProgress = false; // Flag for movement phase
-      this.resetButton.addEventListener('click', () => this.resetGame());
-    }
-  
-    // Displays the board
-    displayBoard() {
-      this.boardElement.innerHTML = '';  // Clear the board
-  
-      // Loop through each row and column of the board
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 3; col++) {
-          const cell = document.createElement('div');
-          cell.classList.add('cell');
-          
-          // Display the symbol (X or O) in the cell
-          if (this.board[row][col] !== ' ') {
-            cell.textContent = this.board[row][col];
-            cell.classList.add('taken');
-          }
-  
-          // Allow players to move their pieces after their initial moves
-          if (!this.gameOver && this.pieceMoveInProgress) {
-            cell.addEventListener('click', () => this.movePiece(row, col)); // Movement phase
-          } else {
-            // Regular turn move (click only works once for placement)
-            cell.addEventListener('click', () => this.playerMove(row, col), { once: true });
-          }
-          
-          this.boardElement.appendChild(cell);
-        }
-      }
-    }
-    // Developed by **Fadel Mohammad**  
-
-    // Check if there is a winner
-    isWinner(pieces) {
-      const winConditions = [
-        [[0, 0], [0, 1], [0, 2]], // Rows
-        [[1, 0], [1, 1], [1, 2]],
-        [[2, 0], [2, 1], [2, 2]],
-        [[0, 0], [1, 0], [2, 0]], // Columns
-        [[0, 1], [1, 1], [2, 1]],
-        [[0, 2], [1, 2], [2, 2]],
-        [[0, 0], [1, 1], [2, 2]], // Diagonals
-        [[0, 2], [1, 1], [2, 0]],
-      ];
-  
-      return winConditions.some(condition =>
-        condition.every(([x, y]) =>
-          pieces.some(([px, py]) => px === x && py === y)
-        )
-      );
-    }
-  
-    // Get all empty positions
-    getEmptyPositions() {
-      const emptyPositions = [];
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 3; col++) {
-          if (this.board[row][col] === ' ') emptyPositions.push([row, col]);
-        }
-      }
-      return emptyPositions;
-    }
-  
-    // Makes a move (place X or O)
-    makeMove(player, position) {
-      const symbol = player === 'player' ? 'X' : 'O';
-      if (player === 'player') {
-        this.playerPieces.push(position);
-      } else {
-        this.computerPieces.push(position);
-      }
-      this.board[position[0]][position[1]] = symbol;
-    }
-  
-    // Removes the oldest piece from a player
-    removeOldestPiece(player) {
-      let position;
-      if (player === 'player') {
-        position = this.playerPieces.shift(); // Remove the first piece
-      } else {
-        position = this.computerPieces.shift(); // Remove the first piece
-      }
-      this.board[position[0]][position[1]] = ' '; // Clear the position
-    }
-  
-    // Handles player's move
-    playerMove(row, col) {
-      if (this.gameOver || this.board[row][col] !== ' ') return; // Prevent move if game is over or cell is taken
-      this.makeMove('player', [row, col]);
-      this.displayBoard();
-  
-      // Check if player wins
-      if (this.isWinner(this.playerPieces)) {
-        this.messageElement.textContent = "Congratulations, you win!";
-        this.gameOver = true;
-        return;
-      }
-  
-      // After both players have placed 3 pieces, automatically remove the oldest piece
-      if (this.playerPieces.length > 3) {
-        this.removeOldestPiece('player');
-      }
-  
-      // Switch to computer's turn after player move
-      this.turn = 'computer';
-      this.messageElement.textContent = "Computer's turn";
-      this.computerTurn();
-    }
-  
-    // Handles computer's move
-    computerMove() {
-      // Check for winning move
-      for (const position of this.getEmptyPositions()) {
-        this.computerPieces.push(position);
-        if (this.isWinner(this.computerPieces)) {
-          this.computerPieces.pop();
-          return position;
-        }
-        this.computerPieces.pop();
-      }
-  
-      // Check for blocking move
-      for (const position of this.getEmptyPositions()) {
-        this.playerPieces.push(position);
-        if (this.isWinner(this.playerPieces)) {
-          this.playerPieces.pop();
-          return position;
-        }
-        this.playerPieces.pop();
-      }
-  
-      // Otherwise, choose a random move
-      const emptyPositions = this.getEmptyPositions();
-      return emptyPositions[Math.floor(Math.random() * emptyPositions.length)];
-    }
-  
-    // Computer's turn
-    computerTurn() {
-      if (this.gameOver) return;
-  
-      setTimeout(() => {
-        const [row, col] = this.computerMove();
-        this.makeMove('computer', [row, col]);
-        this.displayBoard();
-  
-        // Check if computer wins
-        if (this.isWinner(this.computerPieces)) {
-          this.messageElement.textContent = "Computer wins! Better luck next time.";
-          this.gameOver = true;
-          return;
-        }
-  
-        // After computer places 3 pieces, remove its oldest piece if necessary
-        if (this.computerPieces.length > 3) {
-          this.removeOldestPiece('computer');
-        }
-  
-        // Switch turn to player
-        this.turn = 'player';
-        this.messageElement.textContent = "Your turn!";
-      }, 500); // Delay for computer's turn
-    }
-  
-    // Reset the game
-    resetGame() {
-      this.board = Array.from({ length: 3 }, () => Array(3).fill(' ')); // Reset the board
-      this.playerPieces = []; // Reset player pieces
-      this.computerPieces = []; // Reset computer pieces
-      this.gameOver = false; // Reset game over flag
-      this.turn = 'player'; // Reset the turn
-      this.pieceMoveInProgress = false; // Reset the piece move flag
-      this.messageElement.textContent = "Your turn!";
-      this.displayBoard();
-    }
-  
-    // Start the game
-    play() {
-      this.messageElement.textContent = "Your turn!";
-      this.displayBoard();
-    }
+class NeonXO {
+  constructor() {
+    this.wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    this.board = Array(9).fill(''); this.playerPieces = []; this.computerPieces = [];
+    this.gameOver = false; this.turn = 'player'; this.round = 1; this.soundOn = true; this.audioContext = null;
+    this.computerTimer = null;
+    this.boardElement = document.querySelector('#board'); this.messageElement = document.querySelector('#message');
+    document.querySelector('#resetButton').addEventListener('click', () => this.resetGame());
+    document.querySelector('#soundButton').addEventListener('click', () => this.toggleSound());
   }
-  
-  // Start the game
-  const game = new TicTacToe();
-  game.play();
-  // Developed by **Fadel Mohammad**  
-
-  
+  render(fresh = -1, removed = -1) {
+    this.boardElement.innerHTML = '';
+    this.board.forEach((symbol, index) => {
+      const cell = document.createElement('button');
+      cell.className = `cell ${symbol ? symbol.toLowerCase() : ''} ${index === fresh ? 'fresh' : ''} ${index === removed ? 'vanishing' : ''}`;
+      cell.dataset.index = String(index + 1).padStart(2, '0'); cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-label', symbol ? `Cell ${index + 1}, ${symbol}` : `Empty cell ${index + 1}`); cell.textContent = symbol;
+      if (!symbol && !this.gameOver && this.turn === 'player') cell.addEventListener('click', () => this.playerMove(index)); else cell.classList.toggle('taken', Boolean(symbol));
+      this.boardElement.appendChild(cell);
+    }); this.updateQueues();
+  }
+  updateQueues() {
+    const update = (id, countId, pieces) => { document.querySelector(`#${countId}`).textContent = `${pieces.length} / 3`; document.querySelector(`#${id}`).innerHTML = pieces.map(() => '<i class="queue-piece"></i>').join(''); document.querySelector(`#${id.replace('Queue', 'Meter')}`).style.width = `${(pieces.length / 3) * 100}%`; };
+    update('playerQueue', 'playerCount', this.playerPieces); update('computerQueue', 'computerCount', this.computerPieces); document.querySelector('#roundLabel').textContent = `ROUND ${String(this.round).padStart(2, '0')}`;
+  }
+  place(side, index) {
+    const pieces = side === 'player' ? this.playerPieces : this.computerPieces;
+    this.board[index] = side === 'player' ? 'X' : 'O';
+    pieces.push(index);
+  }
+  expireOldest(pieces) {
+    if (pieces.length < 3) return -1;
+    const oldest = pieces.shift();
+    this.board[oldest] = '';
+    return oldest;
+  }
+  hasWon(pieces) { return this.wins.some(line => line.every(index => pieces.includes(index))); }
+  emptyCells() { return this.board.map((value, index) => value ? -1 : index).filter(index => index !== -1); }
+  playerMove(index) {
+    if (this.gameOver || this.turn !== 'player' || this.board[index]) return;
+    this.place('player', index);
+    this.beep('x');
+    if (this.hasWon(this.playerPieces)) return this.finish('YOU WON // THE MACHINE GLITCHED', 'x');
+    this.turn = 'computer';
+    const removed = this.expireOldest(this.computerPieces);
+    this.messageElement.textContent = 'The machine is calculating…';
+    this.render(index, removed);
+    this.computerTimer = window.setTimeout(() => this.computerTurn(), 560);
+  }
+  chooseMove() {
+    const order = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+    const search = (current, opponent, depth, alpha, beta) => {
+      if (depth === 0) return 0;
+      let best = -Infinity;
+      for (const cell of order) {
+        if (current.includes(cell) || opponent.includes(cell)) continue;
+        const placed = [...current, cell];
+        if (this.hasWon(placed)) return 100 + depth;
+        const score = -search(opponent.slice(-2), placed, depth - 1, -beta, -alpha);
+        best = Math.max(best, score);
+        alpha = Math.max(alpha, best);
+        if (alpha >= beta) break;
+      }
+      return best;
+    };
+    let bestMove;
+    let bestScore = -Infinity;
+    for (const cell of order) {
+      if (this.board[cell]) continue;
+      const placed = [...this.computerPieces, cell];
+      if (this.hasWon(placed)) return cell;
+      const score = -search(this.playerPieces.slice(-2), placed, 6, -Infinity, -bestScore);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = cell;
+      }
+    }
+    return bestMove;
+  }
+  computerTurn() {
+    this.computerTimer = null;
+    if (this.gameOver || this.turn !== 'computer') return;
+    const index = this.chooseMove();
+    this.place('computer', index);
+    this.beep('o');
+    if (this.hasWon(this.computerPieces)) return this.finish('SYSTEM WINS // NICE TRY, HUMAN', 'o');
+    this.turn = 'player';
+    this.round++;
+    const removed = this.expireOldest(this.playerPieces);
+    this.messageElement.textContent = removed >= 0 ? 'Your oldest X vanished. Choose an empty square.' : 'Your move. Make it count.';
+    this.render(index, removed);
+  }
+  finish(message, tone) {
+    this.gameOver = true;
+    this.messageElement.textContent = message;
+    this.messageElement.parentElement.classList.toggle('machine-win', tone === 'o');
+    this.render();
+    this.beep(tone, true);
+  }
+  resetGame() {
+    window.clearTimeout(this.computerTimer);
+    this.computerTimer = null;
+    this.board = Array(9).fill('');
+    this.playerPieces = [];
+    this.computerPieces = [];
+    this.gameOver = false;
+    this.turn = 'player';
+    this.round = 1;
+    this.messageElement.parentElement.classList.remove('machine-win');
+    this.messageElement.textContent = 'Your move. Make it count.';
+    this.render();
+    this.beep('reset');
+  }
+  toggleSound() { this.soundOn = !this.soundOn; const button = document.querySelector('#soundButton'); button.setAttribute('aria-pressed', String(this.soundOn)); button.innerHTML = `<span id="soundIcon">${this.soundOn ? '◉' : '○'}</span> AUDIO ${this.soundOn ? 'ON' : 'OFF'}`; if (this.soundOn) this.beep('reset'); }
+  beep(type, victory = false) {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!this.soundOn || !AudioContext) return;
+    this.audioContext ??= new AudioContext();
+    if (this.audioContext.state === 'suspended') this.audioContext.resume().catch(() => {});
+    const oscillator = this.audioContext.createOscillator(); const gain = this.audioContext.createGain();
+    const frequencies = type === 'x' ? [440, 660] : type === 'o' ? [220, 330] : victory ? [440, 660, 880] : [330]; const now = this.audioContext.currentTime; oscillator.type = type === 'o' ? 'sawtooth' : 'triangle'; oscillator.frequency.setValueAtTime(frequencies[0], now); frequencies.slice(1).forEach((frequency, i) => oscillator.frequency.setValueAtTime(frequency, now + (i + 1) * .07));
+    gain.gain.setValueAtTime(.0001, now); gain.gain.exponentialRampToValueAtTime(.055, now + .015); gain.gain.exponentialRampToValueAtTime(.0001, now + (victory ? .6 : .18)); oscillator.connect(gain).connect(this.audioContext.destination); oscillator.start(now); oscillator.stop(now + (victory ? .65 : .2));
+  }
+}
+const game = new NeonXO(); game.render();
